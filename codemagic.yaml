@@ -41,9 +41,9 @@ workflows:
           if [ -f ios/App/Podfile ]; then
             cd ios/App && pod install
           fi
-      - name: iPhone only (not iPad)
+      - name: iPhone and iPad (same as store version)
         script: |
-          sed -i '' 's/TARGETED_DEVICE_FAMILY = "[^"]*";/TARGETED_DEVICE_FAMILY = 1;/g; s/TARGETED_DEVICE_FAMILY = [0-9,]*;/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "[^"]*";/TARGETED_DEVICE_FAMILY = "1,2";/g; s/TARGETED_DEVICE_FAMILY = [0-9,]*;/TARGETED_DEVICE_FAMILY = "1,2";/g' ios/App/App.xcodeproj/project.pbxproj
           grep TARGETED_DEVICE_FAMILY ios/App/App.xcodeproj/project.pbxproj
       - name: Set up code signing
         script: xcode-project use-profiles --project ios/App/App.xcodeproj
