@@ -35,6 +35,10 @@ workflows:
           fi
       - name: Generate app icon
         script: npx capacitor-assets generate --ios || echo "Icon generation skipped"
+      - name: Set Emily app icon from assets
+        script: |
+          cp assets/icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          ls -la ios/App/App/Assets.xcassets/AppIcon.appiconset/
       - name: Sync Capacitor
         script: |
           npx cap sync ios
