@@ -1,15 +1,16 @@
 workflows:
-  ios-emily:
-    name: Emily's Games iOS (App Store Connect)
+  ios-testflight:
+    name: Emily iOS (TestFlight)
     max_build_duration: 60
     integrations:
-      app_store_connect: ElsonsGamesKey
+      app_store_connect: EmilyKey
     environment:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.tony.emily
       vars:
         BUNDLE_ID: com.tony.emily
+        APP_STORE_APP_ID: 6848755870
         XCODE_WORKSPACE: ios/App/App.xcworkspace
         XCODE_SCHEME: App
       node: 22
@@ -19,30 +20,42 @@ workflows:
       - name: Install dependencies
         script: |
           npm install
-          npm install -D @capacitor/assets@^3.0.5
-      - name: Add iOS platform
+          npm install @capacitor/core@^8.0.0 @capacitor/ios@^8.0.0 @capgo/native-purchases@^8.0.0
+          npm install -D @capacitor/cli@^8.0.0
+      - name: Check game files exist
+        script: |
+          if [ ! -f www/index.html ]; then
+            echo "ERROR: www/index.html missing"
+            exit 1
+          fi
+      - name: Add iOS platform (first build only)
         script: |
           if [ ! -d ios ]; then
             npx cap add ios --packagemanager CocoaPods
           fi
-      - name: App icon
-        script: npx capacitor-assets generate --ios || cp assets/icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+      - name: Generate app icon
+        script: npx capacitor-assets generate --ios || echo "Icon generation skipped"
       - name: Sync Capacitor
         script: |
           npx cap sync ios
           if [ -f ios/App/Podfile ]; then
             cd ios/App && pod install
           fi
-      - name: App settings for Apple
+      - name: iPhone only (not iPad)
         script: |
-          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist || true
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "[^"]*";/TARGETED_DEVICE_FAMILY = 1;/g; s/TARGETED_DEVICE_FAMILY = [0-9,]*;/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
+          grep TARGETED_DEVICE_FAMILY ios/App/App.xcodeproj/project.pbxproj
       - name: Set up code signing
         script: xcode-project use-profiles --project ios/App/App.xcodeproj
-      - name: Set build number
+      - name: Set marketing version to 1.1
         script: |
           cd ios/App
-          agvtool new-marketing-version 1.0
-          agvtool new-version -all $BUILD_NUMBER
+          agvtool new-marketing-version 1.1
+      - name: Set build number from TestFlight
+        script: |
+          cd ios/App
+          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APP_ID" || echo 0)
+          agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
       - name: Build signed IPA
         script: |
           xcode-project build-ipa \
