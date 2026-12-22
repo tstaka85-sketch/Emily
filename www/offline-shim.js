@@ -14,9 +14,8 @@
   var CACHE_KEY="emily-sub-expiry-v1";
   var FIRST_LAUNCH_KEY="emily-games-first-launch-v1";
   var FREE_MS=72*60*60*1000; // 3 days of free play from first launch
-  // Hosted on GitHub Pages from the public elsons-games-privacy repo.
-  // REPLACE before submit if repo name differs: Emily public privacy/support repo README
-  var PRIVACY_URL="https://github.com/tstaka85-sketch/emily-privacy";
+  // Privacy Policy is shown INSIDE the app (see showPrivacy below) — no
+  // browser, no website, no external URL.
   var TERMS_URL="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"; // Apple standard EULA
 
   var Cap=window.Capacitor;
@@ -72,7 +71,7 @@
     });
   }
 
-  var overlay=null,els={};
+  var overlay=null,privacyOverlay=null,els={};
   function el(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text)e.textContent=text;return e;}
   function setStatus(msg){if(els.status)els.status.textContent=msg||"";}
   function setBusy(busy){
@@ -142,6 +141,38 @@
       setStatus("Restore failed. Check your internet connection and try again.");
     });
   }
+  function hidePrivacy(){
+    if(privacyOverlay&&privacyOverlay.parentNode)privacyOverlay.parentNode.removeChild(privacyOverlay);
+    privacyOverlay=null;
+  }
+  function showPrivacy(){
+    if(privacyOverlay){privacyOverlay.style.display="block";return;}
+    privacyOverlay=el("div","position:fixed;inset:0;z-index:2147483647;background:linear-gradient(180deg,#ff4f8b,#8b5cf6);color:#fff;display:block;font-family:-apple-system,system-ui,sans-serif;padding:20px;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;");
+    var card=el("div","max-width:420px;width:100%;margin:0 auto;text-align:left;box-sizing:border-box;");
+    var close=el("button","display:block;width:100%;padding:16px;margin:0 0 18px;border:0;border-radius:16px;background:#fff;color:#1a1a1a;font-size:20px;font-weight:800;","✕ Close");
+    close.type="button";
+    close.addEventListener("click",hidePrivacy);
+    card.appendChild(close);
+    card.appendChild(el("h1","font-size:30px;margin:6px 0 14px;text-align:center;","Privacy Policy"));
+    var lines=[
+      "Emily does not collect any personal data.",
+      "We do not collect, store, or share your information.",
+      "No account or sign-in is needed.",
+      "No adverts and no tracking.",
+      "Game progress and settings are saved only on your device.",
+      "Subscriptions and payments are handled by Apple; we never see your payment details.",
+      "Questions about privacy? Email tstaka85@gmail.com"
+    ];
+    for(var i=0;i<lines.length;i++){
+      card.appendChild(el("p","font-size:17px;line-height:1.5;margin:0 0 14px;",lines[i]));
+    }
+    var closeBottom=el("button","display:block;width:100%;padding:16px;margin:8px 0 24px;border:0;border-radius:16px;background:#ffb703;color:#1a1a1a;font-size:20px;font-weight:800;","Close");
+    closeBottom.type="button";
+    closeBottom.addEventListener("click",hidePrivacy);
+    card.appendChild(closeBottom);
+    privacyOverlay.appendChild(card);
+    document.body.appendChild(privacyOverlay);
+  }
   function buildOverlay(){
     overlay=el("div","position:fixed;inset:0;z-index:2147483647;background:linear-gradient(180deg,#ff4f8b,#8b5cf6);color:#fff;display:flex;align-items:center;justify-content:center;font-family:-apple-system,system-ui,sans-serif;padding:20px;box-sizing:border-box;overflow:auto;");
     var card=el("div","max-width:420px;width:100%;text-align:center;");
@@ -166,7 +197,7 @@
     card.appendChild(els.termsLine);
     var links=el("p","font-size:13px;margin:8px 0 0;");
     var t=el("a","color:#9fd8ff;","Terms of Use");t.href=TERMS_URL;t.target="_blank";t.rel="noopener";
-    var p=el("a","color:#9fd8ff;","Privacy Policy");p.href=PRIVACY_URL;p.target="_blank";p.rel="noopener";
+    var p=el("button","background:none;border:0;padding:0;color:#9fd8ff;font:inherit;text-decoration:underline;cursor:pointer;","Privacy Policy");p.type="button";p.addEventListener("click",function(ev){if(ev&&ev.preventDefault)ev.preventDefault();showPrivacy();});
     links.appendChild(t);links.appendChild(document.createTextNode("  ·  "));links.appendChild(p);
     card.appendChild(links);
     overlay.appendChild(card);
