@@ -51,10 +51,10 @@ workflows:
           grep TARGETED_DEVICE_FAMILY ios/App/App.xcodeproj/project.pbxproj
       - name: Set up code signing
         script: xcode-project use-profiles --project ios/App/App.xcodeproj
-      - name: Set marketing version to 1.2
+      - name: Set marketing version to 1.3
         script: |
           cd ios/App
-          agvtool new-marketing-version 1.2
+          agvtool new-marketing-version 1.3
       - name: Set build number from TestFlight
         script: |
           cd ios/App
